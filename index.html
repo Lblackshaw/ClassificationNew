@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Classification Assessment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#171c26;
+    --ink-soft:#4a5261;
+    --ink-faint:#8b919e;
+    --bg:#edefec;
+    --surface:#ffffff;
+    --line:#d9dcd6;
+    --cat1:#1e7f6b;
+    --cat1-soft:#e2f0ec;
+    --cat2:#b57414;
+    --cat2-soft:#f6ecdb;
+    --cat3:#a32035;
+    --cat3-soft:#f5e3e6;
+    --radius:10px;
+    --shadow:0 1px 2px rgba(23,28,38,.05), 0 6px 24px rgba(23,28,38,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{transition:none !important;animation:none !important}
+  }
+  body{
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.55;
+    font-size:15px;
+    padding-bottom:120px;
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:0 20px}
+
+  /* ---------- header ---------- */
+  header{padding:56px 0 36px;border-bottom:1px solid var(--line)}
+  .eyebrow{
+    font-family:'Archivo',sans-serif;
+    font-stretch:110%;
+    font-weight:600;font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--ink-faint);margin-bottom:14px;
+  }
+  h1{
+    font-family:'Archivo',sans-serif;
+    font-stretch:75%;
+    font-weight:700;font-size:clamp(30px,5vw,44px);line-height:1.05;
+    letter-spacing:-.01em;margin-bottom:16px;
+  }
+  .intro{max-width:560px;color:var(--ink-soft);font-size:15px}
+  .intro strong{color:var(--ink)}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px}
+  .legend span{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-soft);font-weight:500}
+  .dot{width:10px;height:10px;border-radius:3px;flex:none}
+  .dot.c1{background:var(--cat1)} .dot.c2{background:var(--cat2)} .dot.c3{background:var(--cat3)}
+  .star-note{font-size:12.5px;color:var(--ink-soft);margin-top:10px}
+  .star{color:var(--ink);font-size:12px}
+
+  /* ---------- project name ---------- */
+  .name-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px 22px;margin-top:32px;box-shadow:var(--shadow);
+  }
+  .name-card label{display:block;font-weight:600;font-size:15.5px;margin-bottom:10px}
+  .name-card input{
+    width:100%;border:1.5px solid var(--line);border-radius:8px;padding:11px 13px;
+    font-family:inherit;font-size:14px;color:var(--ink);background:#fff;
+    transition:border-color .15s;
+  }
+  .name-card input:focus{outline:none;border-color:var(--ink)}
+  .name-card input::placeholder{color:var(--ink-faint)}
+  .field-err{display:none;font-size:12.5px;color:var(--cat3);margin-top:8px;font-weight:500}
+  .field-err.show{display:block}
+
+  /* ---------- sections ---------- */
+  .section{padding:40px 0 8px}
+  .section-head{display:flex;align-items:baseline;gap:14px;margin-bottom:22px}
+  .section-head h2{
+    font-family:'Archivo',sans-serif;font-stretch:80%;
+    font-weight:700;font-size:21px;letter-spacing:-.005em;
+  }
+  .section-head .count{font-size:12px;color:var(--ink-faint);font-variant-numeric:tabular-nums;font-weight:500}
+  .rule{flex:1;height:1px;background:var(--line)}
+
+  /* ---------- question cards ---------- */
+  .q{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:20px 22px 22px;
+    margin-bottom:14px;
+    box-shadow:var(--shadow);
+    transition:border-color .2s;
+  }
+  .q.answered{border-color:transparent}
+  .q-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:4px}
+  .q-title{font-weight:600;font-size:15.5px;display:flex;align-items:center;gap:8px}
+  .primary-tag{
+    font-family:'Archivo',sans-serif;font-stretch:110%;
+    font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+    background:var(--ink);color:#fff;border-radius:4px;padding:3px 7px;flex:none;
+  }
+  .q-sub{font-size:13px;color:var(--ink-soft);margin-bottom:14px}
+  .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  @media(max-width:640px){.opts{grid-template-columns:1fr}}
+  .opt{
+    position:relative;border:1.5px solid var(--line);border-radius:8px;
+    padding:12px 12px 12px 34px;cursor:pointer;background:#fff;
+    font-size:13px;line-height:1.45;color:var(--ink-soft);
+    transition:border-color .15s, background .15s, color .15s;
+    text-align:left;width:100%;font-family:inherit;
+  }
+  .opt:hover{border-color:var(--ink-faint)}
+  .opt:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  .opt::before{
+    content:'';position:absolute;left:12px;top:14px;width:13px;height:13px;
+    border:1.5px solid var(--ink-faint);border-radius:50%;background:#fff;
+    transition:border-color .15s, background .15s, box-shadow .15s;
+  }
+  .opt .cat-chip{
+    display:block;font-family:'Archivo',sans-serif;font-stretch:110%;
+    font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+    margin-bottom:5px;color:var(--ink-faint);transition:color .15s;
+  }
+  .opt.sel{color:var(--ink)}
+  .opt.sel.v1{border-color:var(--cat1);background:var(--cat1-soft)}
+  .opt.sel.v2{border-color:var(--cat2);background:var(--cat2-soft)}
+  .opt.sel.v3{border-color:var(--cat3);background:var(--cat3-soft)}
+  .opt.sel.v1::before{border-color:var(--cat1);background:var(--cat1);box-shadow:inset 0 0 0 3px var(--cat1-soft)}
+  .opt.sel.v2::before{border-color:var(--cat2);background:var(--cat2);box-shadow:inset 0 0 0 3px var(--cat2-soft)}
+  .opt.sel.v3::before{border-color:var(--cat3);background:var(--cat3);box-shadow:inset 0 0 0 3px var(--cat3-soft)}
+  .opt.sel.v1 .cat-chip{color:var(--cat1)}
+  .opt.sel.v2 .cat-chip{color:var(--cat2)}
+  .opt.sel.v3 .cat-chip{color:var(--cat3)}
+
+  /* ---------- sticky meter ---------- */
+  .meter-bar{
+    position:fixed;left:0;right:0;bottom:0;z-index:50;
+    background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+    border-top:1px solid var(--line);
+  }
+  .meter-inner{max-width:860px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:18px}
+  .meter-label{font-family:'Archivo',sans-serif;font-stretch:105%;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);flex:none}
+  .meter-track{flex:1;display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line)}
+  .meter-seg{height:100%;width:0%;transition:width .35s cubic-bezier(.4,0,.2,1)}
+  .meter-seg.m1{background:var(--cat1)} .meter-seg.m2{background:var(--cat2)} .meter-seg.m3{background:var(--cat3)}
+  .meter-status{flex:none;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink-soft);min-width:110px;text-align:right}
+  @media(max-width:560px){.meter-status{min-width:0}}
+
+  /* ---------- result ---------- */
+  .result{display:none;margin:44px 0 10px}
+  .result.show{display:block;animation:rise .45s cubic-bezier(.3,.7,.3,1)}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .result-card{
+    border-radius:14px;overflow:hidden;box-shadow:var(--shadow);
+    border:1px solid var(--line);background:var(--surface);
+  }
+  .result-head{padding:30px 28px 26px;color:#fff}
+  .result-head.h1{background:linear-gradient(120deg,#175f51,var(--cat1))}
+  .result-head.h2{background:linear-gradient(120deg,#8f5a0d,var(--cat2))}
+  .result-head.h3{background:linear-gradient(120deg,#7c1626,var(--cat3))}
+  .result-eyebrow{font-family:'Archivo',sans-serif;font-stretch:110%;font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;opacity:.85;margin-bottom:8px}
+  .result-title{font-family:'Archivo',sans-serif;font-stretch:72%;font-weight:700;font-size:clamp(26px,4.5vw,38px);line-height:1.08;letter-spacing:-.01em}
+  .result-desc{margin-top:10px;font-size:14px;opacity:.92;max-width:520px}
+  .result-body{padding:24px 28px 28px}
+  .split-note{
+    display:none;background:var(--cat2-soft);border:1px solid #e4cfa4;border-radius:8px;
+    padding:12px 14px;font-size:13px;color:#6d4a0e;margin-bottom:20px;
+  }
+  .split-note.show{display:block}
+  .drivers{display:grid;grid-template-columns:1fr 1fr;gap:10px 26px;margin-bottom:22px}
+  @media(max-width:640px){.drivers{grid-template-columns:1fr}}
+  .driver{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+  .driver .name{color:var(--ink-soft)}
+  .driver .name .star{margin-right:4px}
+  .pill{
+    font-family:'Archivo',sans-serif;font-stretch:110%;
+    font-size:10px;font-weight:700;letter-spacing:.08em;
+    border-radius:5px;padding:3px 8px;flex:none;
+  }
+  .pill.p1{background:var(--cat1-soft);color:var(--cat1)}
+  .pill.p2{background:var(--cat2-soft);color:var(--cat2)}
+  .pill.p3{background:var(--cat3-soft);color:var(--cat3)}
+  .caveat{
+    font-size:12.5px;color:var(--ink-soft);border-left:3px solid var(--line);
+    padding:2px 0 2px 14px;
+  }
+  .actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap;align-items:center}
+  .btn{
+    font-family:'Archivo',sans-serif;font-stretch:105%;
+    font-weight:600;font-size:12.5px;letter-spacing:.04em;
+    border-radius:7px;padding:9px 18px;cursor:pointer;transition:background .15s,color .15s,opacity .15s;
+  }
+  .btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  .btn-solid{background:var(--ink);border:1.5px solid var(--ink);color:#fff}
+  .btn-solid:hover{opacity:.85}
+  .btn-ghost{background:none;border:1.5px solid var(--ink);color:var(--ink)}
+  .btn-ghost:hover{background:var(--ink);color:#fff}
+  .save-msg{font-size:12.5px;font-weight:500;color:var(--cat1)}
+  .save-msg.err{color:var(--cat3)}
+
+  /* ---------- register ---------- */
+  .register{padding:36px 0 20px}
+  .register.hidden{display:none}
+  .storage-note{
+    font-size:12.5px;color:var(--ink-soft);background:var(--surface);
+    border:1px dashed var(--line);border-radius:8px;padding:10px 14px;margin-bottom:16px;
+  }
+  .storage-note.hidden{display:none}
+  .proj{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:14px 18px;margin-bottom:10px;
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  }
+  .proj-main{flex:1;min-width:180px}
+  .proj-name{font-weight:600;font-size:14.5px}
+  .proj-meta{font-size:12px;color:var(--ink-faint);margin-top:2px;font-variant-numeric:tabular-nums}
+  .proj-cat{flex:none}
+  .proj-actions{display:flex;gap:8px;flex:none}
+  .mini{
+    font-family:'Archivo',sans-serif;font-stretch:105%;font-weight:600;font-size:11.5px;
+    border-radius:6px;padding:6px 12px;cursor:pointer;transition:background .15s,color .15s;
+  }
+  .mini:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  .mini-load{background:none;border:1.5px solid var(--line);color:var(--ink)}
+  .mini-load:hover{border-color:var(--ink)}
+  .mini-del{background:none;border:1.5px solid transparent;color:var(--ink-faint)}
+  .mini-del:hover{color:var(--cat3)}
+  .empty-reg{font-size:13px;color:var(--ink-faint);padding:6px 2px}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Transformation Portfolio Office</div>
+    <h1>Project Classification Assessment</h1>
+    <p class="intro">Answer the eleven questions below to get an <strong>initial category allocation</strong> for your project. Criteria are grouped exactly as in the classification guidance: cost &amp; benefits, delivery team, and complexity.</p>
+    <div class="legend">
+      <span><i class="dot c1"></i>Category 1 · BAU / Small Tactical Change</span>
+      <span><i class="dot c2"></i>Category 2 · Medium OpCo / BU Significant Change</span>
+      <span><i class="dot c3"></i>Category 3 · Enterprise Change Programme</span>
+    </div>
+    <p class="star-note"><span class="star">★</span> Marked questions are <strong>primary classifiers</strong> — they typically drive the classification and are weighted accordingly.</p>
+  </header>
+
+  <div class="name-card">
+    <label for="projName">Project name</label>
+    <input type="text" id="projName" placeholder="e.g. Billing platform replacement" maxlength="80">
+    <p class="field-err" id="nameErr">Give the project a name before saving.</p>
+  </div>
+
+  <div id="form"></div>
+
+  <div class="result" id="result">
+    <div class="result-card">
+      <div class="result-head" id="resultHead">
+        <div class="result-eyebrow">Initial allocation</div>
+        <div class="result-title" id="resultTitle"></div>
+        <p class="result-desc" id="resultDesc"></p>
+      </div>
+      <div class="result-body">
+        <div class="split-note" id="splitNote"></div>
+        <div class="drivers" id="drivers"></div>
+        <p class="caveat">These criteria are a guide to provide an <strong>initial</strong> allocation only — it is not a hard-and-fast rule. The Transformation-led allocation committee will use its judgment to discuss and assess each project individually.</p>
+        <div class="actions">
+          <button class="btn btn-solid" id="saveBtn" type="button">Save to register</button>
+          <button class="btn btn-ghost" id="resetBtn" type="button">Start a new assessment</button>
+          <span class="save-msg" id="saveMsg"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="register" id="registerSec">
+    <div class="section-head"><h2 style="font-family:'Archivo',sans-serif;font-stretch:80%;font-weight:700;font-size:21px">Saved projects</h2><div class="rule"></div><span class="count" id="regCount"></span></div>
+    <div class="storage-note hidden" id="storageNote">Persistent storage isn't available in this environment, so saved projects will last for this session only. Use "Export register" below to download a backup you can import later.</div>
+    <div id="regList"></div>
+    <div class="actions" style="margin-top:14px">
+      <button class="btn btn-ghost" id="exportCsvBtn" type="button">Export for Excel (.csv)</button>
+      <button class="btn btn-ghost" id="exportBtn" type="button">Export backup (.json)</button>
+      <button class="btn btn-ghost" id="importBtn" type="button">Import backup</button>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+      <span class="save-msg" id="regMsg"></span>
+    </div>
+  </section>
+</div>
+
+<div class="meter-bar" aria-hidden="false">
+  <div class="meter-inner">
+    <span class="meter-label">Leaning</span>
+    <div class="meter-track" role="img" aria-label="Category leaning meter">
+      <div class="meter-seg m1" id="seg1"></div>
+      <div class="meter-seg m2" id="seg2"></div>
+      <div class="meter-seg m3" id="seg3"></div>
+    </div>
+    <span class="meter-status" id="meterStatus">0 of 11 answered</span>
+  </div>
+</div>
+
+<script>
+const CATS = [
+  {n:1, name:"Category 1", sub:"BAU / Small Tactical Change",
+   desc:"A small, tactical change delivered largely side-of-desk within a single OpCo or function, with no expected customer impact even in a worst-case delivery scenario."},
+  {n:2, name:"Category 2", sub:"Medium OpCo / BU Significant Change",
+   desc:"A significant change for an OpCo or business unit — a blend of OpEx and CapEx, a part-time-to-dedicated team, and potential disruption to a specific function, OpCo or customer journey."},
+  {n:3, name:"Category 3", sub:"Enterprise Change Programme",
+   desc:"A major, largely CapEx-funded programme with a dedicated team, significant third-party involvement, and potential enterprise-wide impact on multiple functions or trading performance."}
+];
+
+const SECTIONS = [
+  {title:"Cost & Benefits", qs:[
+    {id:"budget", primary:true, title:"Full outturn budget",
+     sub:"The total expected cost of the project across its full life.",
+     opts:["Under £250k","£250k – £5m","Over £5m"]},
+    {id:"funding", primary:false, title:"Funding type",
+     sub:"How the project is expected to be funded.",
+     opts:["Mainly OpEx","Mixture of OpEx and CapEx","Mainly CapEx funded"]},
+    {id:"benefits", primary:false, title:"Benefits",
+     sub:"The scale of expected benefits.",
+     opts:["Under £500k","£500k – £5m","Over £5m"]}
+  ]},
+  {title:"Delivery Team", qs:[
+    {id:"leadership", primary:true, title:"Project leadership team",
+     sub:"How the leadership team will resource this project.",
+     opts:["Side of desk","Part time","Dedicated"]},
+    {id:"teamsize", primary:false, title:"Typical project team size",
+     sub:"The size of the delivery team, in full-time equivalents.",
+     opts:["1–3 FTE equivalent","3–10 FTE equivalent","10+ FTE equivalent"]},
+    {id:"suppliers", primary:false, title:"External suppliers",
+     sub:"The extent of third-party or SI involvement in delivery.",
+     opts:["None","Largely internal — third parties used for specific work packages","Largely external, with significant use of SIs / third parties"]}
+  ]},
+  {title:"Complexity", qs:[
+    {id:"impact", primary:true, title:"OpCo / functional impact",
+     sub:"How widely the change lands across the organisation.",
+     opts:["Limited to a single OpCo / function","Largely one OpCo, with modest impact elsewhere","Significant OpCo impact / enterprise-wide impact"]},
+    {id:"risk", primary:true, title:"Risk exposure",
+     sub:"The potential for disruption if delivery goes wrong.",
+     opts:["No expected impact to customers, even in a worst-case delivery scenario","Potential disruption to a specific function, OpCo or customer journey","Potential disruption to multiple functions, or enterprise-wide trading performance"]},
+    {id:"duration", primary:false, title:"Duration",
+     sub:"The expected length of the project.",
+     opts:["Under 6 months","6 – 18 months","18 months or more"]},
+    {id:"workstreams", primary:false, title:"Workstreams",
+     sub:"How many workstreams delivery will be organised into.",
+     opts:["1 – 2","3 – 5","6 or more"]},
+    {id:"deps", primary:false, title:"Cross-functional dependencies",
+     sub:"Dependencies on other functions, projects or teams.",
+     opts:["None","Small number of specific dependencies","Multiple and complex dependencies"]}
+  ]}
+];
+
+const ALL_QS = SECTIONS.flatMap(s => s.qs);
+const answers = {};
+const PRIMARY_WEIGHT = 3, SECONDARY_WEIGHT = 1;
+const REG_KEY = 'project-classification-register';
+let register = [];          // [{id, name, answers, category, savedAt}]
+let storageAvailable = true;
+
+// ---------- storage helpers ----------
+// Preferred backend: Claude's storage API (persists across sessions in Claude).
+// Fallback backend: the browser's localStorage (persists when the file is
+// opened standalone in a browser). Both are feature-detected safely.
+let backend = null; // 'claude' | 'local' | null
+
+function localStorageWorks(){
+  try{
+    const t = '__pc_test__';
+    window.localStorage.setItem(t, '1');
+    window.localStorage.removeItem(t);
+    return true;
+  }catch(e){ return false; }
+}
+
+// The Claude storage API can be injected slightly after page load, so wait
+// for it briefly instead of deciding instantly that it's missing.
+function waitForStorage(timeoutMs = 5000, intervalMs = 200){
+  return new Promise(resolve => {
+    if(window.storage) return resolve(true);
+    const started = Date.now();
+    const timer = setInterval(() => {
+      if(window.storage){ clearInterval(timer); resolve(true); }
+      else if(Date.now() - started > timeoutMs){ clearInterval(timer); resolve(false); }
+    }, intervalMs);
+  });
+}
+
+async function detectBackend(waitMs){
+  if(await waitForStorage(waitMs)) { backend = 'claude'; }
+  else if(localStorageWorks())     { backend = 'local'; }
+  else                             { backend = null; }
+  storageAvailable = backend !== null;
+  return backend;
+}
+
+async function loadRegister(){
+  await detectBackend(5000);
+  if(backend === 'claude'){
+    try{
+      const res = await window.storage.get(REG_KEY);
+      if(res && res.value) register = JSON.parse(res.value);
+    }catch(e){ register = []; } // key doesn't exist yet — start empty
+  } else if(backend === 'local'){
+    try{
+      const raw = window.localStorage.getItem(REG_KEY);
+      if(raw) register = JSON.parse(raw);
+    }catch(e){ register = []; }
+  }
+}
+
+async function persistRegister(){
+  if(!backend) await detectBackend(2000); // re-check in case API appeared late
+  try{
+    if(backend === 'claude'){
+      const res = await window.storage.set(REG_KEY, JSON.stringify(register));
+      return !!res;
+    }
+    if(backend === 'local'){
+      window.localStorage.setItem(REG_KEY, JSON.stringify(register));
+      return true;
+    }
+  }catch(e){
+    console.error('Storage error:', e);
+  }
+  return false;
+}
+
+// ---------- build form ----------
+const form = document.getElementById('form');
+SECTIONS.forEach(sec => {
+  const secEl = document.createElement('section');
+  secEl.className = 'section';
+  secEl.innerHTML = `<div class="section-head"><h2>${sec.title}</h2><div class="rule"></div><span class="count">${sec.qs.length} question${sec.qs.length>1?'s':''}</span></div>`;
+  sec.qs.forEach(q => {
+    const card = document.createElement('div');
+    card.className = 'q'; card.id = 'q-' + q.id;
+    card.innerHTML = `
+      <div class="q-top">
+        <div class="q-title">${q.title}${q.primary ? '<span class="star" title="Primary classifier">★</span><span class="primary-tag">Primary classifier</span>' : ''}</div>
+      </div>
+      <p class="q-sub">${q.sub}</p>
+      <div class="opts" role="radiogroup" aria-label="${q.title}">
+        ${q.opts.map((o,i)=>`
+          <button type="button" class="opt v${i+1}" data-q="${q.id}" data-v="${i+1}" role="radio" aria-checked="false">
+            <span class="cat-chip">Cat ${i+1}</span>${o}
+          </button>`).join('')}
+      </div>`;
+    secEl.appendChild(card);
+  });
+  form.appendChild(secEl);
+});
+
+form.addEventListener('click', e => {
+  const btn = e.target.closest('.opt');
+  if(!btn) return;
+  selectAnswer(btn.dataset.q, +btn.dataset.v);
+  update();
+});
+
+function selectAnswer(qid, v){
+  answers[qid] = v;
+  const card = document.getElementById('q-' + qid);
+  card.classList.add('answered');
+  card.querySelectorAll('.opt').forEach(o => {
+    const sel = +o.dataset.v === v;
+    o.classList.toggle('sel', sel);
+    o.setAttribute('aria-checked', sel ? 'true' : 'false');
+  });
+}
+
+// ---------- scoring ----------
+function computeResult(){
+  let wSum = 0, wTot = 0;
+  const primaryVals = [], secondaryVals = [];
+  ALL_QS.forEach(q => {
+    const v = answers[q.id];
+    if(!v) return;
+    const w = q.primary ? PRIMARY_WEIGHT : SECONDARY_WEIGHT;
+    wSum += v * w; wTot += w;
+    (q.primary ? primaryVals : secondaryVals).push(v);
+  });
+  const avg = a => a.reduce((x,y)=>x+y,0)/a.length;
+  const overall = Math.min(3, Math.max(1, Math.round(wSum / wTot)));
+  const pAvg = primaryVals.length ? Math.round(avg(primaryVals)) : null;
+  const sAvg = secondaryVals.length ? Math.round(avg(secondaryVals)) : null;
+  return {overall, pAvg, sAvg};
+}
+
+// ---------- ui update ----------
+function update(){
+  const n = Object.keys(answers).length;
+  let wCounts = [0,0,0];
+  ALL_QS.forEach(q => {
+    const v = answers[q.id];
+    if(!v) return;
+    wCounts[v-1] += q.primary ? PRIMARY_WEIGHT : SECONDARY_WEIGHT;
+  });
+
+  const maxTot = ALL_QS.reduce((t,q)=>t+(q.primary?PRIMARY_WEIGHT:SECONDARY_WEIGHT),0);
+  [1,2,3].forEach(i => {
+    document.getElementById('seg'+i).style.width = (wCounts[i-1]/maxTot*100) + '%';
+  });
+
+  const status = document.getElementById('meterStatus');
+  const resultEl = document.getElementById('result');
+
+  if(n === ALL_QS.length){
+    const {overall, pAvg, sAvg} = computeResult();
+    const cat = CATS[overall-1];
+    status.textContent = `→ ${cat.name}`;
+
+    const head = document.getElementById('resultHead');
+    head.className = 'result-head h' + overall;
+    document.getElementById('resultTitle').textContent = `${cat.name} — ${cat.sub}`;
+    document.getElementById('resultDesc').textContent = cat.desc;
+
+    const note = document.getElementById('splitNote');
+    if(pAvg && sAvg && pAvg !== sAvg){
+      note.textContent = `Note: your primary classifiers point to Category ${pAvg}, while the supporting criteria lean towards Category ${sAvg}. Primary classifiers typically drive the classification, but this is worth discussing with the allocation committee.`;
+      note.classList.add('show');
+    } else {
+      note.classList.remove('show');
+    }
+
+    document.getElementById('drivers').innerHTML = ALL_QS.map(q => `
+      <div class="driver">
+        <span class="name">${q.primary ? '<span class="star">★</span>' : ''}${q.title}</span>
+        <span class="pill p${answers[q.id]}">Cat ${answers[q.id]}</span>
+      </div>`).join('');
+
+    const wasHidden = !resultEl.classList.contains('show');
+    resultEl.classList.add('show');
+    if(wasHidden) resultEl.scrollIntoView({behavior:'smooth', block:'start'});
+  } else {
+    status.textContent = `${n} of ${ALL_QS.length} answered`;
+    resultEl.classList.remove('show');
+  }
+}
+
+// ---------- register ui ----------
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function renderRegister(){
+  const list = document.getElementById('regList');
+  const count = document.getElementById('regCount');
+  count.textContent = register.length ? `${register.length} project${register.length>1?'s':''}` : '';
+  if(!register.length){
+    list.innerHTML = '<p class="empty-reg">No projects saved yet. Complete an assessment and save it to build your register.</p>';
+    return;
+  }
+  const sorted = [...register].sort((a,b)=> b.savedAt - a.savedAt);
+  list.innerHTML = sorted.map(p => {
+    const d = new Date(p.savedAt);
+    const when = d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) + ', ' +
+                 d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    return `
+    <div class="proj" data-id="${p.id}">
+      <div class="proj-main">
+        <div class="proj-name">${esc(p.name)}</div>
+        <div class="proj-meta">Assessed ${when}</div>
+      </div>
+      <span class="pill p${p.category} proj-cat">Category ${p.category}</span>
+      <div class="proj-actions">
+        <button type="button" class="mini mini-load" data-act="load" data-id="${p.id}">Load</button>
+        <button type="button" class="mini mini-del" data-act="del" data-id="${p.id}">Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+document.getElementById('regList').addEventListener('click', async e => {
+  const btn = e.target.closest('button[data-act]');
+  if(!btn) return;
+  const id = btn.dataset.id;
+  const proj = register.find(p => p.id === id);
+  if(!proj) return;
+
+  if(btn.dataset.act === 'load'){
+    document.getElementById('projName').value = proj.name;
+    Object.keys(answers).forEach(k => delete answers[k]);
+    document.querySelectorAll('.opt').forEach(o => {o.classList.remove('sel'); o.setAttribute('aria-checked','false');});
+    document.querySelectorAll('.q').forEach(q => q.classList.remove('answered'));
+    Object.entries(proj.answers).forEach(([qid,v]) => selectAnswer(qid, v));
+    update();
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  if(btn.dataset.act === 'del'){
+    if(btn.dataset.confirm !== '1'){
+      btn.dataset.confirm = '1';
+      btn.textContent = 'Confirm delete';
+      setTimeout(()=>{ btn.dataset.confirm=''; btn.textContent='Delete'; }, 3000);
+      return;
+    }
+    register = register.filter(p => p.id !== id);
+    await persistRegister();
+    renderRegister();
+  }
+});
+
+// ---------- save ----------
+document.getElementById('saveBtn').addEventListener('click', async () => {
+  const nameInput = document.getElementById('projName');
+  const nameErr = document.getElementById('nameErr');
+  const msg = document.getElementById('saveMsg');
+  const name = nameInput.value.trim();
+  msg.textContent = ''; msg.classList.remove('err');
+
+  if(!name){
+    nameErr.classList.add('show');
+    nameInput.focus();
+    nameInput.scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+  nameErr.classList.remove('show');
+
+  const {overall} = computeResult();
+  const existing = register.find(p => p.name.toLowerCase() === name.toLowerCase());
+  if(existing){
+    existing.answers = {...answers};
+    existing.category = overall;
+    existing.savedAt = Date.now();
+  } else {
+    register.push({
+      id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2,7),
+      name, answers: {...answers}, category: overall, savedAt: Date.now()
+    });
+  }
+
+  const ok = await persistRegister();
+  renderRegister();
+  document.getElementById('storageNote').classList.toggle('hidden', storageAvailable && ok !== false);
+  if(storageAvailable && ok){
+    msg.textContent = existing ? `Updated "${name}" in the register.` : `Saved "${name}" to the register.`;
+  } else {
+    msg.textContent = 'Saved for this session only — persistent storage unavailable.';
+    msg.classList.add('err');
+  }
+  setTimeout(()=>{ msg.textContent=''; msg.classList.remove('err'); }, 5000);
+});
+
+// ---------- reset ----------
+document.getElementById('resetBtn').addEventListener('click', () => {
+  Object.keys(answers).forEach(k => delete answers[k]);
+  document.getElementById('projName').value = '';
+  document.getElementById('nameErr').classList.remove('show');
+  document.querySelectorAll('.opt').forEach(o => {o.classList.remove('sel'); o.setAttribute('aria-checked','false');});
+  document.querySelectorAll('.q').forEach(q => q.classList.remove('answered'));
+  update();
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+// ---------- export / import ----------
+function regMsgShow(text, isErr){
+  const m = document.getElementById('regMsg');
+  m.textContent = text;
+  m.classList.toggle('err', !!isErr);
+  setTimeout(()=>{ m.textContent=''; m.classList.remove('err'); }, 6000);
+}
+
+function downloadFile(content, filename, mime){
+  const blob = new Blob([content], {type: mime});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(a.href);
+}
+
+document.getElementById('exportCsvBtn').addEventListener('click', () => {
+  if(!register.length){ regMsgShow('Nothing to export yet.', true); return; }
+  const csvCell = v => {
+    const s = String(v == null ? '' : v);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s;
+  };
+  const header = ['Project name','Category','Assessed on',
+    ...ALL_QS.map(q => q.title + (q.primary ? ' (primary)' : '')),
+    ...ALL_QS.map(q => q.title + ' — answer')];
+  const rows = [...register].sort((a,b)=> b.savedAt - a.savedAt).map(p => {
+    const d = new Date(p.savedAt);
+    return [
+      p.name,
+      'Category ' + p.category,
+      d.toLocaleDateString('en-GB') + ' ' + d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),
+      ...ALL_QS.map(q => p.answers[q.id] ? 'Cat ' + p.answers[q.id] : ''),
+      ...ALL_QS.map(q => p.answers[q.id] ? q.opts[p.answers[q.id]-1] : '')
+    ];
+  });
+  // \uFEFF byte-order mark so Excel opens it with correct encoding (£ signs etc.)
+  const csv = '\uFEFF' + [header, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n');
+  downloadFile(csv, 'project-classification-register.csv', 'text/csv;charset=utf-8');
+  regMsgShow(`Exported ${register.length} project${register.length>1?'s':''} for Excel.`);
+});
+
+document.getElementById('exportBtn').addEventListener('click', () => {
+  if(!register.length){ regMsgShow('Nothing to export yet.', true); return; }
+  downloadFile(
+    JSON.stringify({exported: new Date().toISOString(), projects: register}, null, 2),
+    'project-classification-register.json',
+    'application/json'
+  );
+  regMsgShow(`Exported ${register.length} project${register.length>1?'s':''}.`);
+});
+
+document.getElementById('importBtn').addEventListener('click', () => {
+  document.getElementById('importFile').click();
+});
+
+document.getElementById('importFile').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if(!file) return;
+  try{
+    const data = JSON.parse(await file.text());
+    const incoming = Array.isArray(data) ? data : data.projects;
+    if(!Array.isArray(incoming)) throw new Error('bad shape');
+    let added = 0, updated = 0;
+    incoming.forEach(p => {
+      if(!p || typeof p.name !== 'string' || typeof p.answers !== 'object') return;
+      const clean = {
+        id: typeof p.id === 'string' ? p.id : 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2,7),
+        name: p.name.slice(0,80),
+        answers: p.answers,
+        category: [1,2,3].includes(p.category) ? p.category : 2,
+        savedAt: typeof p.savedAt === 'number' ? p.savedAt : Date.now()
+      };
+      const existing = register.find(r => r.name.toLowerCase() === clean.name.toLowerCase());
+      if(existing){
+        if(clean.savedAt >= existing.savedAt){ Object.assign(existing, clean, {id: existing.id}); updated++; }
+      } else {
+        register.push(clean); added++;
+      }
+    });
+    await persistRegister();
+    renderRegister();
+    regMsgShow(`Imported: ${added} added, ${updated} updated.`);
+  }catch(err){
+    regMsgShow("Couldn't read that file — it needs to be a register export (.json).", true);
+  }
+});
+
+// ---------- init ----------
+(async () => {
+  await loadRegister();
+  document.getElementById('storageNote').classList.toggle('hidden', storageAvailable);
+  renderRegister();
+})();
+</script>
+</body>
+</html>
